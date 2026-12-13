@@ -59,13 +59,15 @@ const css = readFileSync('src/style.css', 'utf8');
 const data = Object.values(V).map((v) => ({ id: v.id, t: v.t, n: v.n, k: v.k, l: v.len, q: v.full, p: v.d.join(' ').slice(0, 400) }));
 const js = `const BASE=${JSON.stringify(BASE)},LESSONS=${JSON.stringify(LESSONS.map((x) => x[0]))},V=${JSON.stringify(data)};\n` + readFileSync('src/app.js', 'utf8') + readFileSync('src/motion.js', 'utf8');
 
+// The picture shown when a link to the site is shared (WhatsApp and so on). Video pages show their own picture.
+const SHARE = `${ORIGIN}${u('assets/share.jpg')}?${hash(readFileSync('src/share.jpg', 'latin1'))}`;
 const pages = [];
 function page(path, { title, desc, nav, body, image, cls = '', foot = DAY }) {
   const full = path ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.rabbi}`;
   const out = `<!DOCTYPE html>
 <html lang="he" dir="rtl" data-mode="day"><head><meta charset="utf-8"><script>(function(h){var m;try{m=localStorage.getItem('tov-mode')}catch(e){}var t=new Date().getHours();h.dataset.mode=m||(t>=6&&t<18?'day':'night');if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('rv-on');try{if(location.pathname===${JSON.stringify(BASE)}&&!sessionStorage.getItem('tov-rise')){sessionStorage.setItem('tov-rise','1');h.classList.add('rise')}}catch(e){}setTimeout(function(){if(!window.__rv)h.classList.remove('rv-on','rise')},3000)}})(document.documentElement)</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(full)}</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#062f46">
-<meta property="og:title" content="${esc(path ? title : SITE.name)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:locale" content="he_IL">${image ? `<meta property="og:image" content="${image}">` : ''}${ORIGIN ? `<link rel="canonical" href="${ORIGIN + u(path)}">` : ''}
+<meta property="og:title" content="${esc(path ? title : SITE.name)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:locale" content="he_IL"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:image" content="${image || SHARE}">${image ? '' : `<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(`${SITE.name}, ${SITE.rabbi}`)}">`}<meta name="twitter:card" content="summary_large_image">${ORIGIN ? `<meta property="og:url" content="${ORIGIN + u(path)}">` : ''}${ORIGIN ? `<link rel="canonical" href="${ORIGIN + u(path)}">` : ''}
 <link rel="icon" href="${u('assets/icon.svg')}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -89,7 +91,7 @@ ${social}<button type="button" id="mode" aria-label="מעבר ללילה"><svg c
 
 /* ---------- build ---------- */
 mkdirSync('dist/assets', { recursive: true });
-writeFileSync('dist/assets/style.css', css); writeFileSync('dist/assets/app.js', js); copyFileSync('src/icon.svg', 'dist/assets/icon.svg');
+writeFileSync('dist/assets/style.css', css); writeFileSync('dist/assets/app.js', js); copyFileSync('src/icon.svg', 'dist/assets/icon.svg'); copyFileSync('src/share.jpg', 'dist/assets/share.jpg');
 // Drop images/hero.* (and images/hero-mobile.*) to replace the drawn background.
 const pics = readdirSync('images'), pic = (n) => pics.find((f) => new RegExp(`^${n}\\.(jpe?g|png|webp|avif)$`, 'i').test(f)), hero = pic('hero'), heroM = pic('hero-mobile');
 for (const f of [hero, heroM]) if (f) copyFileSync('images/' + f, 'dist/assets/' + f);
@@ -97,7 +99,7 @@ const art = hero ? `<picture>${heroM ? `<source media="(max-width:700px)" srcset
 
 const L = SERIES.lessons.list, P = SERIES.podcast.list, first = L[0];
 const shorts = (k) => `${head(SERIES[k].name, SERIES[k].sub, SERIES[k].path, `לכל ${SERIES[k].list.length} הקטעים`)}<div class="shorts">${SERIES[k].list.slice(0, 6).map((v) => short(v)).join('')}</div>`;
-page('', { desc: SITE.lead, cls: 'home', image: img(first.id, 'hq720'), body: `
+page('', { desc: SITE.lead, cls: 'home', body: `
 <section class="hero">${art}<div class="wrap"><div class="say"><h1>תחשוב טוב <br>יהיה טוב</h1><p>${SITE.lead}</p><a class="go" id="go" href="${vu(first)}">להתחיל משיעור 1</a></div></div></section>
 <section class="band dark road-band"><div class="wrap">${head('הדרך לביטחון', SERIES.lessons.sub, 'shiurim/', 'לכל השיעורים')}</div>${trail(L)}${hills(DAY, HB)}</section>
 <section class="band"><div class="wrap"><div class="mid"><h2>מה מעסיק אותך היום?</h2></div><div class="skies">${TOPICS.map(([s, t, ids]) => `<a href="${u('nosim/')}#${s}">${SCENES[s]}<div><h3>${t}</h3><span>${ids.length} סרטונים</span></div></a>`).join('')}</div></div>${hills('var(--dawn)')}</section>
@@ -106,9 +108,9 @@ page('', { desc: SITE.lead, cls: 'home', image: img(first.id, 'hq720'), body: `
 <section class="band last"><div class="wrap">${shorts('clips')}</div></section>` });
 
 const title = (t, sub, more = '') => `<div class="title"><h1>${t}</h1><p>${sub}</p>${more}${hills(DAY, HB)}</div>`;
-page('shiurim/', { title: SERIES.lessons.name, desc: SERIES.lessons.sub, nav: 'lessons', image: img(first.id, 'hq720'), body: `${title(SERIES.lessons.name, SERIES.lessons.sub, '<p class="prog" id="prog" hidden></p>')}<ol class="wrap zigs">${L.map((v, i) => `<li${i % 2 ? ' class="b"' : ''} style="--i:${i + 1}">${i ? '' : zigRoad(L.length)}<a href="${vu(v)}" data-id="${v.id}"><b class="num">${i + 1}</b>${thumb(v)}<h2>${esc(v.t)}</h2><p>${esc(v.d[0] || '')}</p></a></li>`).join('')}</ol>` });
-page('podcast/', { title: SERIES.podcast.name, desc: SERIES.podcast.sub, nav: 'podcast', image: img(P[0].id, 'hq720'), body: `${title(SERIES.podcast.name, SERIES.podcast.sub)}<div class="wrap grid">${P.map((v) => card(v, 'h2')).join('')}</div>` });
-for (const k of ['rebbe', 'clips']) page(SERIES[k].path, { title: SERIES[k].name, desc: SERIES[k].sub, nav: k, image: img(SERIES[k].list[0].id, 'hqdefault'), body: `${title(SERIES[k].name, SERIES[k].sub)}<div class="wrap shorts">${SERIES[k].list.map((v) => short(v, 'h2')).join('')}</div>` });
+page('shiurim/', { title: SERIES.lessons.name, desc: SERIES.lessons.sub, nav: 'lessons', body: `${title(SERIES.lessons.name, SERIES.lessons.sub, '<p class="prog" id="prog" hidden></p>')}<ol class="wrap zigs">${L.map((v, i) => `<li${i % 2 ? ' class="b"' : ''} style="--i:${i + 1}">${i ? '' : zigRoad(L.length)}<a href="${vu(v)}" data-id="${v.id}"><b class="num">${i + 1}</b>${thumb(v)}<h2>${esc(v.t)}</h2><p>${esc(v.d[0] || '')}</p></a></li>`).join('')}</ol>` });
+page('podcast/', { title: SERIES.podcast.name, desc: SERIES.podcast.sub, nav: 'podcast', body: `${title(SERIES.podcast.name, SERIES.podcast.sub)}<div class="wrap grid">${P.map((v) => card(v, 'h2')).join('')}</div>` });
+for (const k of ['rebbe', 'clips']) page(SERIES[k].path, { title: SERIES[k].name, desc: SERIES[k].sub, nav: k, body: `${title(SERIES[k].name, SERIES[k].sub)}<div class="wrap shorts">${SERIES[k].list.map((v) => short(v, 'h2')).join('')}</div>` });
 page('nosim/', { title: 'לפי נושא', desc: 'סרטונים על ביטחון בה׳ לפי מה שמעסיק אותך', nav: 'topics', body: `${title('מה מעסיק אותך היום?', 'שיעורים, פרקים וקטעים קצרים לפי נושא')}<div class="wrap"><nav class="jump" aria-label="נושאים">${TOPICS.map(([s, t]) => `<a href="#${s}">${t}</a>`).join('')}</nav>${TOPICS.map(([s, t, ids]) => `<section class="topic" id="${s}"><div class="banner">${SCENES[s].replace('xMidYMax', 'xMidYMid')}<h2>${t}</h2></div><div class="grid">${ids.map((id) => card(V[id])).join('')}</div></section>`).join('')}</div>` });
 
 for (const v of Object.values(V)) {
