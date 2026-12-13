@@ -1,0 +1,36 @@
+// Drawn artwork: topic scenes, hill dividers and the lesson road.
+const svg = (inner, g) => `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${g}${inner}</svg>`;
+const sky = (id, a, b) => `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="260" fill="url(#${id})"/>`;
+const stars = (pts) => `<g fill="#fff">${pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" opacity=".8"/>`).join('')}</g>`;
+const cloud = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><circle cx="40" cy="42" r="28"/><circle cx="78" cy="30" r="36"/><circle cx="118" cy="44" r="27"/><rect x="14" y="42" width="130" height="29" rx="14.5"/></g>`;
+const wheat = (x, h, t) => { const y = 262 - h; return `<g transform="rotate(${t} ${x} 262)"><path d="M${x} 262V${y}" stroke="#ffd98a" stroke-width="2.5"/>${[0, 1, 2, 3].map((i) => `<ellipse cx="${x - 5}" cy="${y + i * 12}" rx="4" ry="8" transform="rotate(-28 ${x - 5} ${y + i * 12})" fill="#ffd98a"/><ellipse cx="${x + 5}" cy="${y + i * 12}" rx="4" ry="8" transform="rotate(28 ${x + 5} ${y + i * 12})" fill="#ffe7b3"/>`).join('')}</g>`; };
+const tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-4" width="8" height="48" fill="#062f46"/><circle cy="-26" r="32" fill="#0d7ba6"/><circle cx="-18" cy="-8" r="21" fill="#0b6a92"/><circle cx="19" cy="-10" r="22" fill="#1593bd"/></g>`;
+// Parts that answer to the pointer (see "topic scenes" in style.css).
+const an = (c, inner) => `<g class="${c}">${inner}</g>`;
+export const SCENES = {
+  daaga: svg(`<circle class="glow" cx="262" cy="92" r="92" fill="#ffd98a" opacity=".22"/><circle cx="262" cy="92" r="50" fill="#ffe7b3"/>${an('c1', cloud(20, 26, 1.5, '#0a4b6c'))}${an('c2', cloud(232, 92, 1.2, '#7fcde6'))}${an('c3', cloud(60, 110, 1.05, '#2d9fc6'))}`, sky('s1', '#0b5376', '#3fb4d9')),
+  parnasa: svg(`<circle cx="90" cy="96" r="36" fill="#ffe7b3"/><path d="M0 190Q120 140 240 176T400 160V260H0Z" fill="#0b6a92"/><path d="M0 222Q160 176 400 212V260H0Z" fill="#094a6a"/>${[[206, 130, -6], [236, 158, -2], [268, 142, 3], [300, 170, 5], [334, 136, 8], [366, 152, 10]].map((a) => an('wh', wheat(...a))).join('')}`, sky('s2', '#005483', '#36aed4')),
+  mishpacha: svg(`${stars([[40, 40, 1.6], [120, 70, 1.2], [190, 30, 1.8], [350, 52, 1.5], [300, 24, 1.1], [84, 108, 1.2]])}<path d="M0 206Q150 130 400 196V260H0Z" fill="#083a55"/><g transform="translate(186 92)"><path d="M-10 42L48 0l58 42z" fill="#0d7ba6"/><rect y="40" width="96" height="66" fill="#0b5376"/><defs><radialGradient id="hal"><stop stop-color="#ffd98a"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs><g class="halo" fill="url(#hal)"><circle cx="27" cy="69" r="52"/><circle cx="69" cy="80" r="62"/></g><g class="lit"><rect x="14" y="56" width="26" height="26" rx="3" fill="#ffd98a"/><rect x="58" y="56" width="22" height="50" rx="3" fill="#ffe7b3"/></g></g>`, sky('s3', '#062f46', '#0d7ba6')),
+  kina: svg(`<circle cx="200" cy="80" r="34" fill="#eafaff"/><path d="M0 200Q200 150 400 200V260H0Z" fill="#0a4b6c"/>${tree(120, 146, 1.35)}${an('small', tree(292, 162, .8))}`, sky('s4', '#1593bd', '#a5dff0')),
+  ashma: svg(`${stars([[60, 50, 1.5], [330, 40, 1.4], [280, 92, 1.1], [110, 96, 1.2]])}<circle cx="206" cy="76" r="38" fill="#eafaff"/><rect y="150" width="400" height="110" fill="#083a55"/><path d="M0 150Q70 112 150 150zM400 150Q320 100 230 150z" fill="#0a4b6c"/><g class="rip" fill="#eafaff"><rect x="172" y="158" width="68" height="4" rx="2"/><rect x="158" y="174" width="92" height="4" rx="2" opacity=".7"/><rect x="182" y="192" width="60" height="4" rx="2" opacity=".5"/></g>`, sky('s5', '#062f46', '#005f90')),
+  koshi: svg(`<circle cx="236" cy="62" r="74" fill="#ffd98a" opacity=".25"/><path d="M20 260L150 110l70 80 40-40 120 110z" fill="#0d7ba6"/><path d="M90 260L236 62 392 260z" fill="#094a6a"/><path d="M236 62l-34 46 20-6 14 14 16-12 16 4z" fill="#eafaff"/><path d="M200 260q60-18 30-42t20-44-14-46" fill="none" stroke="#ffd98a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12"/><path class="climb" pathLength="1" d="M200 260q60-18 30-42t20-44-14-46" fill="none" stroke="#ffe7b3" stroke-width="5" stroke-linecap="round"/>`, sky('s6', '#005483', '#5cc3e2')),
+  simcha: svg(`<g class="up"><g class="rays" stroke="#ffe7b3" stroke-width="6" stroke-linecap="round">${Array.from({ length: 24 }, (_, i) => { const a = Math.PI * (i / 12), c = Math.cos(a), s = Math.sin(a); return `<path d="M${(200 + c * 88).toFixed(1)} ${(176 - s * 88).toFixed(1)}L${(200 + c * 122).toFixed(1)} ${(176 - s * 122).toFixed(1)}"/>`; }).join('')}</g><circle cx="200" cy="176" r="70" fill="#ffd98a"/></g><path d="M0 190Q110 146 210 182T400 168V260H0Z" fill="#0d7ba6"/><path d="M0 220Q190 182 400 218V260H0Z" fill="#005483"/>`, sky('s7', '#0d8fbb', '#9fdcf1')),
+};
+// A row of hills that lets one band of colour rise into the previous one.
+export const hills = (c, back) => `<svg class="hills" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">${back ? `<path d="M0 70Q200 0 460 46T930 38T1440 22V130H0Z" style="fill:${back}"/>` : ''}<path d="M0 92Q240 34 560 78T1080 70T1440 60V130H0Z" style="fill:${c}"/></svg>`;
+
+// Every part of the road is drawn twice: the road itself, and the gold that covers it once the lesson was watched.
+const seg = (a, b, c, d, i) => ['way', 'gold'].map((k) => `<path class="${k}" data-s="${i}" pathLength="1" vector-effect="non-scaling-stroke" d="M${a[0]} ${a[1]}C${b} ${c} ${d[0]} ${d[1]}"/>`).join('');
+// Big map: 5 stations in a row, the road turns back at the end of each row.
+export const MAP_ROW = 272;
+export const mapAt = (i) => { const r = Math.floor(i / 5), c = i % 5; return [r % 2 ? 10 + c * 20 : 90 - c * 20, r * MAP_ROW + 78 + (c % 2 ? 38 : 0)]; };
+export const mapRoad = (n) => `<svg class="rd map" viewBox="0 0 100 ${Math.ceil(n / 5) * MAP_ROW}" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: n - 1 }, (_, i) => {
+  const a = mapAt(i), d = mapAt(i + 1); if (i % 5 === 4) { const x = a[0] < 50 ? -6 : 106; return seg(a, `${x} ${a[1]}`, `${x} ${d[1]}`, d, i); }
+  const m = (a[0] + d[0]) / 2; return seg(a, `${m} ${a[1]}`, `${m} ${d[1]}`, d, i);
+}).join('')}</svg>`;
+// Strip: one waving row that is swiped sideways.
+export const STEP = 250;
+export const stripRoad = (n) => { const at = (i) => [n * STEP - i * STEP - STEP / 2, 64 + (i % 2 ? 34 : 0)]; return `<svg class="rd strip" width="${n * STEP}" height="200" viewBox="0 0 ${n * STEP} 200" aria-hidden="true">${Array.from({ length: n - 1 }, (_, i) => { const a = at(i), d = at(i + 1), m = (a[0] + d[0]) / 2; return seg(a, `${m} ${a[1]}`, `${m} ${d[1]}`, d, i); }).join('')}</svg>`; };
+// Tall road for the series page: stations alternate between the two sides.
+export const ZIG = 196;
+export const zigRoad = (n) => { const at = (i) => [i % 2 ? 45.5 : 54.5, i * ZIG + 120]; return `<svg class="rd zig" viewBox="0 0 100 ${(n + 1) * ZIG}" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: n - 1 }, (_, i) => { const a = at(i), d = at(i + 1), m = (a[1] + d[1]) / 2; return seg(a, `${a[0]} ${m}`, `${d[0]} ${m}`, d, i); }).join('')}</svg>`; };
