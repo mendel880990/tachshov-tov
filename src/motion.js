@@ -24,17 +24,25 @@ const roads = $$('.rd').map((svg) => {
   const host = svg.closest('.rail,.zigs'), kind = svg.classList.contains('map') ? 'map' : svg.classList.contains('zig') ? 'zig' : 'strip';
   const ids = $$('a[data-id]', host).map((a) => a.dataset.id), stops = $$('.stop,.zigs>li', host.parentElement);
   const base = $$('.way', svg), gold = $$('.gold', svg), vb = svg.viewBox.baseVal, box0 = [vb.width, vb.height], raw = base.map((p) => p.getAttribute('d'));
-  return { svg, host, kind, ids, stops, base, gold, box0, raw, cur: 0, far: 0, g: ids.map(() => 0), w: 0 };
+  const nums = $$('.num', host); return { svg, host, kind, ids, stops, base, gold, nums, box0, raw, cur: 0, far: 0, g: ids.map(() => 0), w: 0 };
 });
 const painted = () => { try { return JSON.parse(localStorage.getItem('tov-road') || '{}'); } catch { return {}; } };
 const remember = (r) => { const p = painted(); p[r.kind] = r.ids.filter((id, i) => r.g[i] >= 1); try { localStorage.setItem('tov-road', JSON.stringify(p)); } catch {} };
+const phone = matchMedia('(max-width:700px)');
+const spot = (el, host) => { let x = el.offsetWidth / 2, y = el.offsetHeight / 2; for (let e = el; e && e !== host; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
 function fit(r) { // real pixels, so a line can be drawn by length
-  const b = r.svg.getBoundingClientRect(); r.w = b.width; if (!b.width || r.kind === 'strip') return;
+  const b = r.svg.getBoundingClientRect(); r.w = b.width; r.pts = null; if (!b.width || r.kind === 'strip') return;
   r.svg.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`);
+  if (phone.matches) { // on a phone the road runs down the page, through the number of every station
+    r.pts = r.nums.map((el) => spot(el, r.host));
+    r.base.forEach((p, i) => { const [a, c] = [r.pts[i], r.pts[i + 1]], m = (a[1] + c[1]) / 2, d = `M${a}C${a[0]} ${m} ${c[0]} ${m} ${c}`; p.setAttribute('d', d); r.gold[i].setAttribute('d', d); });
+    return;
+  }
   r.raw.forEach((d, i) => { let n = 0; const s = d.replace(/-?[\d.]+/g, (x) => (x * (n++ % 2 ? b.height / r.box0[1] : b.width / r.box0[0])).toFixed(1)); r.base[i].setAttribute('d', s); r.gold[i].setAttribute('d', s); });
 }
 function head(r) { // how many stations the road should have reached by now
   const b = r.svg.getBoundingClientRect(), line = innerHeight * 0.8, n = r.ids.length;
+  if (r.pts) { const y = innerHeight * 0.72 - b.top, i = r.pts.findIndex((p) => p[1] > y); return i < 0 ? n - 1 : i ? i - 1 + (y - r.pts[i - 1][1]) / (r.pts[i][1] - r.pts[i - 1][1]) : y > r.pts[0][1] - 130 ? 0.01 : 0; }
   if (r.kind === 'map') return clamp((line - b.top - 40) / (b.height - 60)) * (n - 1) + (line > b.top + 40 ? 0.01 : 0);
   if (r.kind === 'zig') return Math.max(0, Math.min(n - 1, (line - b.top) / (b.height / (n + 1)) - 0.6));
   if (b.top > line) return r.far; const t = r.host.parentElement.getBoundingClientRect();
@@ -58,6 +66,7 @@ function tick(now) {
   ticking = busy ? requestAnimationFrame(tick) : 0; if (!busy) before = 0;
 }
 const wake = () => { if (!ticking && moving) ticking = requestAnimationFrame(tick); };
+if (!moving) { roads.forEach(fit); addEventListener('resize', () => roads.forEach(fit)); }
 if (moving && roads.length) {
   const p = painted(); roads.forEach((r) => { fit(r); const old = new Set(p[r.kind] || []), s = state(); r.g = r.ids.map((id) => old.has(id) && s.done[id] ? 1 : 0); });
   root.classList.add('road-on');
@@ -92,8 +101,11 @@ btn.addEventListener('click', () => {
 });
 label();
 
-/* First page of a visit: the sun (or the moon) rises over the hills. The text does not wait for it. */
-if (root.classList.contains('rise')) requestAnimationFrame(() => requestAnimationFrame(() => { root.classList.add('rising'); root.classList.remove('rise'); setTimeout(() => root.classList.remove('rising'), 2900); }));
+/* Opening the site: the sun (or the moon) rises over the hills. The text does not wait for it. */
+if (root.classList.contains('rise')) {
+  const go = () => setTimeout(() => requestAnimationFrame(() => { root.classList.add('rising'); root.classList.remove('rise'); setTimeout(() => root.classList.remove('rising'), 3300); }), 350);
+  if (document.visibilityState === 'visible') go(); else document.addEventListener('visibilitychange', go, { once: true });
+}
 
 /* Topic scenes answer to the pointer. Touch screens have none, so each scene plays once when it comes into view. */
 if (moving && matchMedia('(hover:none)').matches) {
