@@ -2,7 +2,7 @@
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, moving = root.classList.contains('rv-on');
 
 /* Reveal on scroll, every time (up or down). Keep RV in step with the .rv-on rule in style.css. */
-const RV = '.say>*,.sh,.mid,.skies a,.grid .card,.pod .card,.short,.title>:not(.hills),.about>*,.next,.banner,.jump,.zigs a';
+const RV = '.say>*,.sh,.mid,.skies a,.grid .card,.pod .card,.short,.title>:not(.hills),.about>*,.bio .intro,.box,.meet,.next,.banner,.jump,.zigs a';
 if (moving) {
   window.__rv = true;
   const show = new IntersectionObserver((es) => {

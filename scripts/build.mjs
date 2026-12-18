@@ -44,7 +44,7 @@ const head = (t, sub, href, label) => `<header class="sh"><div><h2>${t}</h2>${su
 // The road of stations. strip = one swipeable row; otherwise a full map on wide screens.
 const trail = (list, { strip, cur } = {}) => `<div class="trail${strip ? ' strip' : ''}"><div class="rail" style="--mh:${Math.ceil(list.length / 5) * MAP_ROW}px">${strip ? '' : mapRoad(list.length)}${stripRoad(list.length)}<ol>${list.map((v, i) => { const [x, y] = mapAt(i); return `<li class="stop" style="--i:${i + 1};--x:${x}%;--y:${y - 62}px"><a href="${vu(v)}" data-id="${v.id}"${cur === v.id ? ' aria-current="true"' : ''}><b class="num">${i + 1}</b>${thumb(v)}<h3>${esc(v.t)}</h3></a></li>`; }).join('')}</ol></div></div>`;
 const arrow = (d, label, path) => `<button type="button" data-go="${d}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
-const NAV = [['lessons', 'שיעורים'], ['podcast', 'פודקאסט'], ['topics', 'לפי נושא'], ['rebbe', 'רגע עם הרבי'], ['clips', 'חיזוק קצר']];
+const NAV = [['lessons', 'שיעורים'], ['podcast', 'פודקאסט'], ['topics', 'לפי נושא'], ['rebbe', 'רגע עם הרבי'], ['clips', 'חיזוק קצר'], ['about', 'על הרב']];
 const ICON = {
   yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>',
   wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>',
@@ -52,7 +52,8 @@ const ICON = {
 };
 const wa = process.env.SITE_WA ?? SITE.whatsapp, ext = (href, cls, label, inner) => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener"${label ? ` aria-label="${label}"` : ''}>${inner}</a>`, sub1 = SITE.channel + '?sub_confirmation=1';
 const social = `<span class="soc">${ext(SITE.channel, 'yt', 'ערוץ היוטיוב', ICON.yt) + (wa ? ext(wa, 'wa', 'קבוצת הוואטסאפ', ICON.wa) : '')}</span>`;
-const navHref = (k) => u(k === 'topics' ? 'nosim/' : SERIES[k].path);
+const navHref = (k) => u(k === 'topics' ? 'nosim/' : k === 'about' ? 'odot/' : SERIES[k].path);
+const chat = (text) => `https://wa.me/${SITE.phone}?text=${encodeURIComponent(text)}`, face = u('assets/face.jpg') + '?' + hash(readFileSync('src/face.jpg', 'latin1'));
 
 
 const css = readFileSync('src/style.css', 'utf8');
@@ -91,7 +92,7 @@ ${social}<button type="button" id="mode" aria-label="מעבר ללילה"><svg c
 
 /* ---------- build ---------- */
 mkdirSync('dist/assets', { recursive: true });
-writeFileSync('dist/assets/style.css', css); writeFileSync('dist/assets/app.js', js); copyFileSync('src/icon.svg', 'dist/assets/icon.svg'); copyFileSync('src/share.jpg', 'dist/assets/share.jpg');
+writeFileSync('dist/assets/style.css', css); writeFileSync('dist/assets/app.js', js); copyFileSync('src/icon.svg', 'dist/assets/icon.svg'); copyFileSync('src/share.jpg', 'dist/assets/share.jpg'); copyFileSync('src/face.jpg', 'dist/assets/face.jpg');
 // Drop images/hero.* (and images/hero-mobile.*) to replace the drawn background.
 const pics = readdirSync('images'), pic = (n) => pics.find((f) => new RegExp(`^${n}\\.(jpe?g|png|webp|avif)$`, 'i').test(f)), hero = pic('hero'), heroM = pic('hero-mobile');
 for (const f of [hero, heroM]) if (f) copyFileSync('images/' + f, 'dist/assets/' + f);
@@ -105,7 +106,7 @@ page('', { desc: SITE.lead, cls: 'home', body: `
 <section class="band"><div class="wrap"><div class="mid"><h2>מה מעסיק אותך היום?</h2></div><div class="skies">${TOPICS.map(([s, t, ids]) => `<a href="${u('nosim/')}#${s}">${SCENES[s]}<div><h3>${t}</h3><span>${ids.length} סרטונים</span></div></a>`).join('')}</div></div>${hills('var(--dawn)')}</section>
 <section class="band dawn"><div class="wrap">${head(SERIES.podcast.name, SERIES.podcast.sub, 'podcast/', 'לכל 12 הפרקים')}<div class="pod">${P.slice(0, 5).map((v) => card(v)).join('')}</div></div>${hills('var(--band)', HB)}</section>
 <section class="band dark"><div class="wrap">${shorts('rebbe')}</div>${hills(DAY, HB)}</section>
-<section class="band last"><div class="wrap">${shorts('clips')}</div></section>` });
+<section class="band last"><div class="wrap">${shorts('clips')}<a class="meet" href="${u('odot/')}"><img loading="lazy" src="${face}" width="96" height="96" alt=""><div><h2>על הרב נטע גערליצקי</h2><p>משפיע, יועץ חינוכי ומטפל רגשי. הרצאות, פגישות וארגון "כרמי שלי".</p></div><span class="all">להכיר את הרב</span></a></div></section>` });
 
 const title = (t, sub, more = '') => `<div class="title"><h1>${t}</h1><p>${sub}</p>${more}${hills(DAY, HB)}</div>`;
 page('shiurim/', { title: SERIES.lessons.name, desc: SERIES.lessons.sub, nav: 'lessons', body: `${title(SERIES.lessons.name, SERIES.lessons.sub, '<p class="prog" id="prog" hidden></p>')}<ol class="wrap zigs">${L.map((v, i) => `<li${i % 2 ? ' class="b"' : ''} style="--i:${i + 1}">${i ? '' : zigRoad(L.length)}<a href="${vu(v)}" data-id="${v.id}"><b class="num">${i + 1}</b>${thumb(v)}<h2>${esc(v.t)}</h2><p>${esc(v.d[0] || '')}</p></a></li>`).join('')}</ol>` });
@@ -126,6 +127,13 @@ ${v.d.length ? `<div class="desc">${v.d.map((p) => `<p>${esc(p)}</p>`).join('')}
     : `<div class="stage"><div class="wrap">${player}</div></div><div class="wrap info">${about}<div class="next">${next ? `<h2>${word} הבא</h2>${card(next)}` : `<h2>סיימת את הסדרה</h2>${all(S.path, 'חזרה לתחילת הדרך')}`}${prev ? `<a class="back" href="${vu(prev)}" rel="prev">חזרה ל${v.k === 'lessons' ? 'שיעור' : 'פרק'} ${at}</a>` : ''}</div></div>
 <section class="band dark last"><div class="wrap sh"><h2>${v.k === 'lessons' ? 'הדרך לביטחון' : 'כל הפרקים'}</h2><div class="arrows">${arrow(-1, 'לקודמים', 'M9 5l7 7-7 7')}${arrow(1, 'לבאים', 'M15 5l-7 7 7 7')}</div></div>${trail(S.list, { strip: true, cur: v.id })}</section>` });
 }
+page('odot/', { title: 'על הרב', desc: 'הרב נטע גערליצקי: משפיע, יועץ חינוכי ומטפל רגשי. הרצאות, פגישות טיפול וארגון כרמי שלי.', nav: 'about', body: `${title(SITE.rabbi, 'משפיע, יועץ חינוכי ומטפל רגשי')}
+<div class="wrap bio"><div class="intro"><img src="${face}" width="200" height="200" alt="הרב נטע גערליצקי">
+<div><p>הרב נטע גערליצקי משמש משפיע בישיבת תומכי תמימים בלוד ומכהן כרב בית הכנסת "גבעת ליובאוויטש" שבעיר. בידיו תואר שני בייעוץ חינוכי. כבר קרוב לעשרים שנה הוא מלווה תמימים, הורים ומחנכים.</p>
+<p>עיקר עיסוקו הוא בביטחון בה׳, כפי שהוא עולה משיחות הרבי ומאגרותיו. את תורת הביטחון הוא מנחיל בשיעוריו על <a href="${u('shiurim/')}">"שער הביטחון"</a>, בפודקאסט <a href="${u('podcast/')}">"ביטחון לחיים"</a>, במדוריו בעיתונות החב"דית ובקבוצת וואטסאפ שמונה אלפי חברים.</p></div></div>
+<div class="boxes"><section class="box"><h2>טיפול רגשי</h2><p>בקליניקה הפרטית שלו הרב מטפל בנערים ובמבוגרים, בין השאר בשיטת TAT, ברוח היהדות והחסידות.</p><div class="btns">${ext(chat('שלום הרב, הגעתי מהאתר ואשמח לקבוע פגישה.'), 'wago', '', ICON.wa + 'לקביעת פגישה בוואטסאפ')}</div></section>
+<section class="box"><h2>הרצאות והתוועדויות</h2><p>הרב מרצה ומתוועד ברחבי הארץ בנושאי ביטחון וחינוך, ועל ההתמודדות עם אתגרי החיים.</p><div class="btns">${ext(chat('שלום הרב, הגעתי מהאתר ואשמח לתאם הרצאה.'), 'wago', '', ICON.wa + 'לתיאום הרצאה בוואטסאפ')}</div></section>
+<section class="box"><h2>ארגון "כרמי שלי"</h2><p>הרב נמנה עם מייסדי הארגון ומשמש מנהלו הרוחני. "כרמי שלי" עומד לצד תלמידי ישיבות תומכי תמימים, הוריהם וצוותי הישיבות, ומפעיל בין השאר קו ייעוץ אנונימי לבחורים.</p><div class="btns">${ext(SITE.karmi, 'all', '', 'לאתר הארגון')}${ext(SITE.karmiGive, 'go', '', 'לתרומה')}</div></section></div></div>` });
 page('404', { title: 'הדף לא נמצא', desc: 'הדף לא נמצא', body: title('הדף לא נמצא', 'ייתכן שהקישור השתנה. אפשר לחפש למעלה או לעבור לשיעורים.', `<a class="go" href="${u('shiurim/')}">לכל השיעורים</a>`) });
 if (ORIGIN) writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${ORIGIN + u(p)}</loc></url>`).join('')}</urlset>`);
 console.log(`נבנו ${pages.length} עמודים, ${Object.keys(V).length} סרטונים.`);

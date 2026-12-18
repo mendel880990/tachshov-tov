@@ -4,6 +4,8 @@ export const SITE = {
   lead: 'לומדים לחיות בביטחון בה׳, צעד אחר צעד, עם הרב נטע גערליצקי.',
   channel: 'https://www.youtube.com/@rabbiNOTE',
   whatsapp: 'https://chat.whatsapp.com/Dl9OJPIgrP99UVzosphQLP', // WhatsApp group. Empty = the green tab and footer link are hidden.
+  phone: '972587707997', // the rabbi's WhatsApp, for lectures and meetings (on the about page)
+  karmi: 'https://karmyshely.org/', karmiGive: 'https://karmyshely.org/#donation',
   // Shown at the bottom of every page, as on the first site.
   credit: 'הקמת האתר: מנחם כהן', creditEmail: 'mendel880990@gmail.com', creditSubject: 'אתר דומה', creditBody: 'שלום מנחם, אשמח לבנות אתר דומה, תוכל לחזור אליי?',
 };
