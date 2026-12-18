@@ -44,7 +44,7 @@ const head = (t, sub, href, label) => `<header class="sh"><div><h2>${t}</h2>${su
 // The road of stations. strip = one swipeable row; otherwise a full map on wide screens.
 const trail = (list, { strip, cur } = {}) => `<div class="trail${strip ? ' strip' : ''}"><div class="rail" style="--mh:${Math.ceil(list.length / 5) * MAP_ROW}px">${strip ? '' : mapRoad(list.length)}${stripRoad(list.length)}<ol>${list.map((v, i) => { const [x, y] = mapAt(i); return `<li class="stop" style="--i:${i + 1};--x:${x}%;--y:${y - 62}px"><a href="${vu(v)}" data-id="${v.id}"${cur === v.id ? ' aria-current="true"' : ''}><b class="num">${i + 1}</b>${thumb(v)}<h3>${esc(v.t)}</h3></a></li>`; }).join('')}</ol></div></div>`;
 const arrow = (d, label, path) => `<button type="button" data-go="${d}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
-const NAV = [['lessons', 'שיעורים'], ['podcast', 'פודקאסט'], ['topics', 'לפי נושא'], ['rebbe', 'רגע עם הרבי'], ['clips', 'חיזוק קצר'], ['about', 'על הרב']];
+const NAV = [['home', 'ראשי'], ['lessons', 'שיעורים'], ['podcast', 'פודקאסט'], ['topics', 'לפי נושא'], ['rebbe', 'רגע עם הרבי'], ['clips', 'חיזוק קצר'], ['about', 'על הרב']];
 const ICON = {
   yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>',
   wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>',
@@ -52,7 +52,7 @@ const ICON = {
 };
 const wa = process.env.SITE_WA ?? SITE.whatsapp, ext = (href, cls, label, inner) => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener"${label ? ` aria-label="${label}"` : ''}>${inner}</a>`, sub1 = SITE.channel + '?sub_confirmation=1';
 const social = `<span class="soc">${ext(SITE.channel, 'yt', 'ערוץ היוטיוב', ICON.yt) + (wa ? ext(wa, 'wa', 'קבוצת הוואטסאפ', ICON.wa) : '')}</span>`;
-const navHref = (k) => u(k === 'topics' ? 'nosim/' : k === 'about' ? 'odot/' : SERIES[k].path);
+const navHref = (k) => u(k === 'home' ? '' : k === 'topics' ? 'nosim/' : k === 'about' ? 'odot/' : SERIES[k].path);
 const chat = (text) => `https://wa.me/${SITE.phone}?text=${encodeURIComponent(text)}`, face = u('assets/face.jpg') + '?' + hash(readFileSync('src/face.jpg', 'latin1'));
 
 
@@ -81,7 +81,7 @@ ${social}<button type="button" id="mode" aria-label="מעבר ללילה"><svg c
 <main id="main">${body}</main>
 <div style="background:${foot}">${hills('#062f46', HB).replace('"hills"', '"foot-hills"')}</div>
 <footer><div class="wrap"><div class="brand"><b>${SITE.name}</b>${SITE.rabbi}</div>
-<nav class="index" aria-label="אינדקס האתר"><div><h2>באתר</h2><ul><li><a href="${u()}">דף הבית</a></li>${NAV.map(([k, t]) => `<li><a href="${navHref(k)}">${t}</a></li>`).join('')}</ul></div>
+<nav class="index" aria-label="אינדקס האתר"><div><h2>באתר</h2><ul><li><a href="${u()}">דף הבית</a></li>${NAV.slice(1).map(([k, t]) => `<li><a href="${navHref(k)}">${t}</a></li>`).join('')}</ul></div>
 <div><h2>לפי נושא</h2><ul>${TOPICS.map(([s, t]) => `<li><a href="${u('nosim/')}#${s}">${t}</a></li>`).join('')}</ul></div>
 <div class="wide"><h2>השיעורים לפי הסדר</h2><ul>${LESSONS.map(([id, t], i) => `<li><a href="${u(`v/${id}/`)}">${i + 1}. ${esc(t)}</a></li>`).join('')}</ul></div>
 <div><h2>להישאר בקשר</h2><ul><li>${ext(sub1, '', '', 'הרשמה לערוץ היוטיוב')}</li>${wa ? `<li>${ext(wa, '', '', 'קבוצת הוואטסאפ')}</li>` : ''}</ul></div></nav><small class="credit">${esc(SITE.credit)} <a href="mailto:${SITE.creditEmail}?subject=${encodeURIComponent(SITE.creditSubject)}&amp;body=${encodeURIComponent(SITE.creditBody)}" dir="ltr">${SITE.creditEmail}</a></small></div></footer>
@@ -92,7 +92,7 @@ ${social}<button type="button" id="mode" aria-label="מעבר ללילה"><svg c
 
 /* ---------- build ---------- */
 mkdirSync('dist/assets', { recursive: true });
-writeFileSync('dist/assets/style.css', css); writeFileSync('dist/assets/app.js', js); copyFileSync('src/icon.svg', 'dist/assets/icon.svg'); copyFileSync('src/share.jpg', 'dist/assets/share.jpg'); copyFileSync('src/face.jpg', 'dist/assets/face.jpg');
+writeFileSync('dist/assets/style.css', css); writeFileSync('dist/assets/app.js', js); copyFileSync('src/icon.svg', 'dist/assets/icon.svg'); copyFileSync('src/share.jpg', 'dist/assets/share.jpg'); copyFileSync('src/face.jpg', 'dist/assets/face.jpg'); copyFileSync('src/karmi.png', 'dist/assets/karmi.png');
 // Drop images/hero.* (and images/hero-mobile.*) to replace the drawn background.
 const pics = readdirSync('images'), pic = (n) => pics.find((f) => new RegExp(`^${n}\\.(jpe?g|png|webp|avif)$`, 'i').test(f)), hero = pic('hero'), heroM = pic('hero-mobile');
 for (const f of [hero, heroM]) if (f) copyFileSync('images/' + f, 'dist/assets/' + f);
@@ -100,7 +100,7 @@ const art = hero ? `<picture>${heroM ? `<source media="(max-width:700px)" srcset
 
 const L = SERIES.lessons.list, P = SERIES.podcast.list, first = L[0];
 const shorts = (k) => `${head(SERIES[k].name, SERIES[k].sub, SERIES[k].path, `לכל ${SERIES[k].list.length} הקטעים`)}<div class="shorts">${SERIES[k].list.slice(0, 6).map((v) => short(v)).join('')}</div>`;
-page('', { desc: SITE.lead, cls: 'home', body: `
+page('', { desc: SITE.lead, cls: 'home', nav: 'home', body: `
 <section class="hero">${art}<div class="wrap"><div class="say"><h1>תחשוב טוב <br>יהיה טוב</h1><p>${SITE.lead}</p><a class="go" id="go" href="${vu(first)}">להתחיל משיעור 1</a></div></div></section>
 <section class="band dark road-band"><div class="wrap">${head('הדרך לביטחון', SERIES.lessons.sub, 'shiurim/', 'לכל השיעורים')}</div>${trail(L)}${hills(DAY, HB)}</section>
 <section class="band"><div class="wrap"><div class="mid"><h2>מה מעסיק אותך היום?</h2></div><div class="skies">${TOPICS.map(([s, t, ids]) => `<a href="${u('nosim/')}#${s}">${SCENES[s]}<div><h3>${t}</h3><span>${ids.length} סרטונים</span></div></a>`).join('')}</div></div>${hills('var(--dawn)')}</section>
@@ -133,7 +133,7 @@ page('odot/', { title: 'על הרב', desc: 'הרב נטע גערליצקי: מ�
 <p>עיקר עיסוקו הוא בביטחון בה׳, כפי שהוא עולה משיחות הרבי ומאגרותיו. את תורת הביטחון הוא מנחיל בשיעוריו על <a href="${u('shiurim/')}">"שער הביטחון"</a>, בפודקאסט <a href="${u('podcast/')}">"ביטחון לחיים"</a>, במדוריו בעיתונות החב"דית ובקבוצת וואטסאפ שמונה אלפי חברים.</p></div></div>
 <div class="boxes"><section class="box"><h2>טיפול רגשי</h2><p>בקליניקה הפרטית שלו הרב מטפל בנערים ובמבוגרים, בין השאר בשיטת TAT, ברוח היהדות והחסידות.</p><div class="btns">${ext(chat('שלום הרב, הגעתי מהאתר ואשמח לקבוע פגישה.'), 'wago', '', ICON.wa + 'לקביעת פגישה בוואטסאפ')}</div></section>
 <section class="box"><h2>הרצאות והתוועדויות</h2><p>הרב מרצה ומתוועד ברחבי הארץ בנושאי ביטחון וחינוך, ועל ההתמודדות עם אתגרי החיים.</p><div class="btns">${ext(chat('שלום הרב, הגעתי מהאתר ואשמח לתאם הרצאה.'), 'wago', '', ICON.wa + 'לתיאום הרצאה בוואטסאפ')}</div></section>
-<section class="box"><h2>ארגון "כרמי שלי"</h2><p>הרב נמנה עם מייסדי הארגון ומשמש מנהלו הרוחני. "כרמי שלי" עומד לצד תלמידי ישיבות תומכי תמימים, הוריהם וצוותי הישיבות, ומפעיל בין השאר קו ייעוץ אנונימי לבחורים.</p><div class="btns">${ext(SITE.karmi, 'all', '', 'לאתר הארגון')}${ext(SITE.karmiGive, 'go', '', 'לתרומה')}</div></section></div></div>` });
+<section class="box"><div class="bh2"><h2>ארגון "כרמי שלי"</h2><img class="logo" src="${u('assets/karmi.png')}" width="74" height="60" alt="הלוגו של כרמי שלי"></div><p>הרב נמנה עם מייסדי הארגון ומשמש מנהלו הרוחני. "כרמי שלי" עומד לצד תלמידי ישיבות תומכי תמימים, הוריהם וצוותי הישיבות, ומפעיל בין השאר קו ייעוץ אנונימי לבחורים.</p><div class="btns">${ext(SITE.karmi, 'all', '', 'לאתר הארגון')}${ext(SITE.karmiGive, 'go', '', 'לתרומה')}</div></section></div></div>` });
 page('404', { title: 'הדף לא נמצא', desc: 'הדף לא נמצא', body: title('הדף לא נמצא', 'ייתכן שהקישור השתנה. אפשר לחפש למעלה או לעבור לשיעורים.', `<a class="go" href="${u('shiurim/')}">לכל השיעורים</a>`) });
 if (ORIGIN) writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${ORIGIN + u(p)}</loc></url>`).join('')}</urlset>`);
 console.log(`נבנו ${pages.length} עמודים, ${Object.keys(V).length} סרטונים.`);
