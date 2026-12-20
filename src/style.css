@@ -100,7 +100,7 @@ footer{background:var(--night);color:#fff;padding:30px 0 34px}footer .wrap{displ
 @media(hover:hover) and (pointer:fine){.meet:hover .all,.btns .all:hover{background:var(--btnh)}.wago:hover{background:#4be082}}
 @media(max-width:1180px) and (min-width:1061px){.top nav a{padding:0 7px}}
 @media(max-width:1060px){.boxes{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.top nav a:last-child{display:none}.bio .intro{grid-template-columns:minmax(0,1fr);gap:22px;justify-items:center}.bio .intro img{width:150px;height:150px}.bio .intro p{font-size:17px}.boxes{margin-top:34px}.box{padding:22px 20px}.box h2,.meet h2{font-size:22px}.meet{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px 16px;margin-top:40px;padding:20px}.meet img{width:72px;height:72px}.meet p{font-size:15px}.meet .all{grid-column:1/-1;justify-content:center}}
+@media(max-width:700px){.bio .intro{grid-template-columns:minmax(0,1fr);gap:22px;justify-items:center}.bio .intro img{width:150px;height:150px}.bio .intro p{font-size:17px}.boxes{margin-top:34px}.box{padding:22px 20px}.box h2,.meet h2{font-size:22px}.meet{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px 16px;margin-top:40px;padding:20px}.meet img{width:72px;height:72px}.meet p{font-size:15px}.meet .all{grid-column:1/-1;justify-content:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-property:background-color!important}.stop a:hover .th,.card:hover .th,.zigs a:hover .th{transform:none!important}.skies svg *,.banner svg *{animation:none!important}}
 /* articles */
 .arts{padding:10px 0 50px}.aser+.aser{margin-top:46px}.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--gap);margin-top:18px}
@@ -110,3 +110,9 @@ footer{background:var(--night);color:#fff;padding:30px 0 34px}footer .wrap{displ
 #viewer{width:min(960px,100%);max-width:100%;max-height:100%;height:100%;margin:0 auto;padding:0;border:0;background:#0b2230;overflow:auto}#viewer::backdrop{background:#031b29e6}#vimg{display:block;width:100%;height:auto}
 .vbar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;background:#062f46f2}.vbar a{color:var(--gold);font-weight:600;padding:8px 6px}#vclose{width:44px;height:44px;border-radius:50%;background:var(--gold);color:var(--night);font-size:20px;font-weight:700}
 @media(max-width:700px){.agrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.acard h3{font-size:15px;padding:10px 11px 13px}.aweb{grid-template-columns:minmax(0,1fr)}}
+/* phones: podcast and topics fold into the lessons tab; buttons at the top of those three pages switch between them */
+.subnav{display:none}
+@media(max-width:700px){.top nav .sub{display:none}.top nav [data-up]{background:var(--top)}.top nav [data-up]::before,.top nav [data-up]::after{content:"";position:absolute;bottom:0;width:8px;height:8px;pointer-events:none}.top nav [data-up]::before{right:-8px;background:radial-gradient(circle at 100% 0,transparent 7.5px,var(--top) 8px)}.top nav [data-up]::after{left:-8px;background:radial-gradient(circle at 0 0,transparent 7.5px,var(--top) 8px)}
+.top nav a{font-size:14.5px}
+.subnav{display:inline-flex;gap:4px;padding:4px;margin:0 auto 18px;border-radius:26px;background:var(--chip)}.subnav a{display:flex;align-items:center;min-height:40px;padding:0 15px;border-radius:22px;font-weight:600;font-size:15px;color:var(--on);text-decoration:none;white-space:nowrap}.subnav a[aria-current]{background:var(--gold);color:var(--night)}}
+@media(max-width:350px){.top nav a{font-size:13px}.subnav a{padding:0 11px;font-size:14px}}
