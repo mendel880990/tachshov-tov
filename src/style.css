@@ -98,7 +98,8 @@ footer{background:var(--night);color:#fff;padding:30px 0 34px}footer .wrap{displ
 .wago{display:inline-flex;align-items:center;gap:8px;min-height:44px;border-radius:22px;padding:0 20px;background:#25d366;color:#062f46;font-weight:700;font-size:15px;text-decoration:none}.wago svg{width:20px;height:20px;fill:currentColor}
 .meet{display:flex;align-items:center;gap:24px;margin-top:56px;padding:24px 28px;border-radius:22px;background:var(--surf);color:var(--ink);text-decoration:none}.meet div{flex:1}.meet h2{color:var(--head);font-size:26px}.meet p{margin-top:4px;font-size:17px}.meet img{width:96px;height:96px;flex:none}
 @media(hover:hover) and (pointer:fine){.meet:hover .all,.btns .all:hover{background:var(--btnh)}.wago:hover{background:#4be082}}
-@media(max-width:1180px) and (min-width:1061px){.top nav a{padding:0 7px}}
+/* small laptops: eight tabs do not fit beside the name and icons, so the menu takes its own row, as on tablets */
+@media(max-width:1360px) and (min-width:1061px){.top nav a:last-child::after{content:none!important}.soc{margin-inline-end:-8px}.bh{top:2px}.top .wrap{flex-wrap:wrap;height:auto;gap:0 16px;padding-top:15px}.who{flex:1;height:54px;padding:0;margin:0;align-self:center}.who[aria-current]{background:none}.who[aria-current]::before,.who[aria-current]::after{content:none}.top nav{order:3;flex:0 0 100%;gap:2px;margin-top:4px}.top nav a{height:44px;padding:0 14px}html{scroll-padding-top:124px}}
 @media(max-width:1060px){.boxes{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.bio .intro{grid-template-columns:minmax(0,1fr);gap:22px;justify-items:center}.bio .intro img{width:150px;height:150px}.bio .intro p{font-size:17px}.boxes{margin-top:34px}.box{padding:22px 20px}.box h2,.meet h2{font-size:22px}.meet{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px 16px;margin-top:40px;padding:20px}.meet img{width:72px;height:72px}.meet p{font-size:15px}.meet .all{grid-column:1/-1;justify-content:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-property:background-color!important}.stop a:hover .th,.card:hover .th,.zigs a:hover .th{transform:none!important}.skies svg *,.banner svg *{animation:none!important}}
@@ -116,3 +117,4 @@ footer{background:var(--night);color:#fff;padding:30px 0 34px}footer .wrap{displ
 .top nav a{font-size:14.5px}
 .subnav{display:inline-flex;gap:4px;padding:4px;margin:0 auto 18px;border-radius:26px;background:var(--chip)}.subnav a{display:flex;align-items:center;min-height:40px;padding:0 15px;border-radius:22px;font-weight:600;font-size:15px;color:var(--on);text-decoration:none;white-space:nowrap}.subnav a[aria-current]{background:var(--gold);color:var(--night)}}
 @media(max-width:350px){.top nav a{font-size:13px}.subnav a{padding:0 11px;font-size:14px}}
+@media(max-width:400px) and (min-width:351px){.top nav a{font-size:13.5px}}

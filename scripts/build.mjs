@@ -45,7 +45,7 @@ const head = (t, sub, href, label) => `<header class="sh"><div><h2>${t}</h2>${su
 const trail = (list, { strip, cur } = {}) => `<div class="trail${strip ? ' strip' : ''}"><div class="rail" style="--mh:${Math.ceil(list.length / 5) * MAP_ROW}px">${strip ? '' : mapRoad(list.length)}${stripRoad(list.length)}<ol>${list.map((v, i) => { const [x, y] = mapAt(i); return `<li class="stop" style="--i:${i + 1};--x:${x}%;--y:${y - 62}px"><a href="${vu(v)}" data-id="${v.id}"${cur === v.id ? ' aria-current="true"' : ''}><b class="num">${i + 1}</b>${thumb(v)}<h3>${esc(v.t)}</h3></a></li>`; }).join('')}</ol></div></div>`;
 const arrow = (d, label, path) => `<button type="button" data-go="${d}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
 // The menu. On phones podcast and topics fold into the lessons tab, with buttons at the top of those pages (.sub, .subnav).
-const NAV = [['home', 'ראשי'], ['lessons', 'שיעורים'], ['podcast', 'פודקאסט'], ['topics', 'לפי נושא'], ['rebbe', 'רגע עם הרבי'], ['clips', 'חיזוק קצר'], ['about', 'על הרב']];
+const NAV = [['home', 'ראשי'], ['lessons', 'שיעורים'], ['podcast', 'פודקאסט'], ['topics', 'לפי נושא'], ['rebbe', 'רגע עם הרבי'], ['clips', 'חיזוק קצר'], ['articles', 'מאמרים'], ['about', 'על הרב']];
 const UNDER = { podcast: 'lessons', topics: 'lessons' }, LESSON_TABS = [['lessons', 'שער הביטחון'], ['podcast', 'פודקאסט'], ['topics', 'לפי נושא']];
 const ICON = {
   yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>',
@@ -54,7 +54,7 @@ const ICON = {
 };
 const wa = process.env.SITE_WA ?? SITE.whatsapp, ext = (href, cls, label, inner) => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener"${label ? ` aria-label="${label}"` : ''}>${inner}</a>`, sub1 = SITE.channel + '?sub_confirmation=1';
 const social = `<span class="soc">${ext(SITE.channel, 'yt', 'ערוץ היוטיוב', ICON.yt) + (wa ? ext(wa, 'wa', 'קבוצת הוואטסאפ', ICON.wa) : '')}</span>`;
-const navHref = (k) => u(k === 'home' ? '' : k === 'topics' ? 'nosim/' : k === 'about' ? 'odot/' : SERIES[k].path);
+const navHref = (k) => u(k === 'home' ? '' : k === 'topics' ? 'nosim/' : k === 'about' ? 'odot/' : k === 'articles' ? 'maamarim/' : SERIES[k].path);
 const chat = (text) => `https://wa.me/${SITE.phone}?text=${encodeURIComponent(text)}`, face = u('assets/face.jpg') + '?' + hash(readFileSync('src/face.jpg', 'latin1'));
 
 
@@ -143,7 +143,7 @@ page('odot/', { title: 'על הרב', desc: 'הרב נטע גערליצקי: מ�
 
 // Articles: pictures of the printed columns. A click opens the full page in a viewer; without script the link opens the picture itself.
 const artf = (f) => u(`assets/maamarim/${f}.jpg`);
-page('maamarim/', { title: 'מאמרים', desc: 'מאמרים של הרב נטע גערליצקי על ביטחון בה׳, חינוך והתמודדות עם אתגרי החיים.', nav: 'about', quiet: true, body: `${title('מאמרים', 'מדורים של הרב בעיתונות החב"דית: ביטחון, חינוך והתמודדות')}
+page('maamarim/', { title: 'מאמרים', desc: 'מאמרים של הרב נטע גערליצקי על ביטחון בה׳, חינוך והתמודדות עם אתגרי החיים.', nav: 'articles', body: `${title('מאמרים', 'מדורים של הרב בעיתונות החב"דית: ביטחון, חינוך והתמודדות')}
 <div class="wrap arts">${ARTICLES.map(([name, by, list]) => `<section class="aser"><header class="sh"><div><h2>${name}</h2><p>${esc(by)}</p></div></header><div class="agrid">${list.map(([f, t]) => `<a class="acard" href="${artf(f)}" data-art><span class="ath"><img loading="lazy" src="${artf(f + '-s')}" width="480" height="400" alt=""></span><h3>${esc(t)}</h3></a>`).join('')}</div></section>`).join('')}
 <section class="aser"><header class="sh"><div><h2>באתרים אחרים</h2><p>מאמרים של הרב שהתפרסמו ברשת</p></div></header><ul class="aweb">${ARTICLES_WEB.map(([h, t, site]) => `<li>${ext(h, '', '', `<b>${esc(t)}</b><span>${esc(site)}</span>`)}</li>`).join('')}</ul></section></div>
 <dialog id="viewer" aria-label="המאמר"><div class="vbar"><a id="vopen" href="#" target="_blank" rel="noopener">פתיחה בגודל מלא</a><button type="button" id="vclose" aria-label="סגירה">✕</button></div><img id="vimg" alt=""></dialog>
