@@ -1,7 +1,7 @@
 // Builds the whole site: node scripts/build.mjs -> dist/. BASE is the folder the site lives in.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { SITE, LESSONS, PODCAST, TOPICS, TITLES, HIDE } from '../src/config.mjs';
+import { SITE, LESSONS, PODCAST, TOPICS, TITLES, HIDE, ARTICLES, ARTICLES_WEB } from '../src/config.mjs';
 import { SCENES, hills, mapAt, mapRoad, stripRoad, zigRoad, MAP_ROW } from '../src/art.mjs';
 const BASE = process.env.SITE_BASE ?? '/tachshov-tov/', ORIGIN = process.env.SITE_ORIGIN ?? '', DAY = 'var(--day)', HB = 'var(--hb)';
 const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -63,11 +63,13 @@ const js = `const BASE=${JSON.stringify(BASE)},LESSONS=${JSON.stringify(LESSONS.
 // The picture shown when a link to the site is shared (WhatsApp and so on). Video pages show their own picture.
 const SHARE = `${ORIGIN}${u('assets/share.jpg')}?${hash(readFileSync('src/share.jpg', 'latin1'))}`;
 const pages = [];
-function page(path, { title, desc, nav, body, image, cls = '', foot = DAY }) {
+const QUIET = new Set(); // pages kept out of search engines and the sitemap until approved
+function page(path, { title, desc, nav, body, image, cls = '', foot = DAY, quiet }) {
+  if (quiet) QUIET.add(path);
   const full = path ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.rabbi}`;
   const out = `<!DOCTYPE html>
 <html lang="he" dir="rtl" data-mode="day"><head><meta charset="utf-8"><script>(function(h){var m;try{m=localStorage.getItem('tov-mode')}catch(e){}var t=new Date().getHours();h.dataset.mode=m||(t>=6&&t<18?'day':'night');if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('rv-on');try{if(location.pathname===${JSON.stringify(BASE)}&&(document.referrer.indexOf(location.origin+${JSON.stringify(BASE)})||performance.getEntriesByType('navigation')[0].type==='reload'))h.classList.add('rise')}catch(e){}setTimeout(function(){if(!window.__rv)h.classList.remove('rv-on','rise')},3000)}})(document.documentElement)</script><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(full)}</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#062f46">
+<title>${esc(full)}</title>${quiet ? '<meta name="robots" content="noindex">' : ''}<meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#062f46">
 <meta property="og:title" content="${esc(path ? title : SITE.name)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:locale" content="he_IL"><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:image" content="${image || SHARE}">${image ? '' : `<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(`${SITE.name}, ${SITE.rabbi}`)}">`}<meta name="twitter:card" content="summary_large_image">${ORIGIN ? `<meta property="og:url" content="${ORIGIN + u(path)}">` : ''}${ORIGIN ? `<link rel="canonical" href="${ORIGIN + u(path)}">` : ''}
 <link rel="icon" href="${u('assets/icon.svg')}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,6 +95,7 @@ ${social}<button type="button" id="mode" aria-label="מעבר ללילה"><svg c
 /* ---------- build ---------- */
 mkdirSync('dist/assets', { recursive: true });
 writeFileSync('dist/assets/style.css', css); writeFileSync('dist/assets/app.js', js); copyFileSync('src/icon.svg', 'dist/assets/icon.svg'); copyFileSync('src/share.jpg', 'dist/assets/share.jpg'); copyFileSync('src/face.jpg', 'dist/assets/face.jpg'); copyFileSync('src/karmi.png', 'dist/assets/karmi.png');
+mkdirSync('dist/assets/maamarim', { recursive: true }); for (const f of readdirSync('src/maamarim')) copyFileSync('src/maamarim/' + f, 'dist/assets/maamarim/' + f);
 // Drop images/hero.* (and images/hero-mobile.*) to replace the drawn background.
 const pics = readdirSync('images'), pic = (n) => pics.find((f) => new RegExp(`^${n}\\.(jpe?g|png|webp|avif)$`, 'i').test(f)), hero = pic('hero'), heroM = pic('hero-mobile');
 for (const f of [hero, heroM]) if (f) copyFileSync('images/' + f, 'dist/assets/' + f);
@@ -134,6 +137,16 @@ page('odot/', { title: 'על הרב', desc: 'הרב נטע גערליצקי: מ�
 <div class="boxes"><section class="box"><h2>טיפול רגשי</h2><p>בקליניקה הפרטית שלו הרב מטפל בנערים ובמבוגרים, בין השאר בשיטת TAT, ברוח היהדות והחסידות.</p><div class="btns">${ext(chat('שלום הרב, הגעתי מהאתר ואשמח לקבוע פגישה.'), 'wago', '', ICON.wa + 'לקביעת פגישה בוואטסאפ')}</div></section>
 <section class="box"><h2>הרצאות והתוועדויות</h2><p>הרב מרצה ומתוועד ברחבי הארץ בנושאי ביטחון וחינוך, ועל ההתמודדות עם אתגרי החיים.</p><div class="btns">${ext(chat('שלום הרב, הגעתי מהאתר ואשמח לתאם הרצאה.'), 'wago', '', ICON.wa + 'לתיאום הרצאה בוואטסאפ')}</div></section>
 <section class="box"><div class="bh2"><h2>ארגון "כרמי שלי"</h2><img class="logo" src="${u('assets/karmi.png')}" width="74" height="60" alt="הלוגו של כרמי שלי"></div><p>הרב נמנה עם מייסדי הארגון ומשמש מנהלו הרוחני. "כרמי שלי" עומד לצד תלמידי ישיבות תומכי תמימים, הוריהם וצוותי הישיבות, ומפעיל בין השאר קו ייעוץ אנונימי לבחורים.</p><div class="btns">${ext(SITE.karmi, 'all', '', 'לאתר הארגון')}${ext(SITE.karmiGive, 'go', '', 'לתרומה')}</div></section></div></div>` });
+
+// Articles: pictures of the printed columns. A click opens the full page in a viewer; without script the link opens the picture itself.
+const artf = (f) => u(`assets/maamarim/${f}.jpg`);
+page('maamarim/', { title: 'מאמרים', desc: 'מאמרים של הרב נטע גערליצקי על ביטחון בה׳, חינוך והתמודדות עם אתגרי החיים.', nav: 'about', quiet: true, body: `${title('מאמרים', 'מדורים של הרב בעיתונות החב"דית: ביטחון, חינוך והתמודדות')}
+<div class="wrap arts">${ARTICLES.map(([name, by, list]) => `<section class="aser"><header class="sh"><div><h2>${name}</h2><p>${esc(by)}</p></div></header><div class="agrid">${list.map(([f, t]) => `<a class="acard" href="${artf(f)}" data-art><span class="ath"><img loading="lazy" src="${artf(f + '-s')}" width="480" height="400" alt=""></span><h3>${esc(t)}</h3></a>`).join('')}</div></section>`).join('')}
+<section class="aser"><header class="sh"><div><h2>באתרים אחרים</h2><p>מאמרים של הרב שהתפרסמו ברשת</p></div></header><ul class="aweb">${ARTICLES_WEB.map(([h, t, site]) => `<li>${ext(h, '', '', `<b>${esc(t)}</b><span>${esc(site)}</span>`)}</li>`).join('')}</ul></section></div>
+<dialog id="viewer" aria-label="המאמר"><div class="vbar"><a id="vopen" href="#" target="_blank" rel="noopener">פתיחה בגודל מלא</a><button type="button" id="vclose" aria-label="סגירה">✕</button></div><img id="vimg" alt=""></dialog>
+<script>(function(){var d=document.getElementById('viewer'),im=document.getElementById('vimg'),op=document.getElementById('vopen');if(!d.showModal)return;
+document.querySelectorAll('[data-art]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();im.src=a.href;im.alt=a.textContent;op.href=a.href;d.showModal();d.scrollTop=0})});
+document.getElementById('vclose').onclick=function(){d.close()};d.addEventListener('click',function(e){if(e.target===d)d.close()});d.addEventListener('close',function(){im.removeAttribute('src')})})()</script>` });
 page('404', { title: 'הדף לא נמצא', desc: 'הדף לא נמצא', body: title('הדף לא נמצא', 'ייתכן שהקישור השתנה. אפשר לחפש למעלה או לעבור לשיעורים.', `<a class="go" href="${u('shiurim/')}">לכל השיעורים</a>`) });
-if (ORIGIN) writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${ORIGIN + u(p)}</loc></url>`).join('')}</urlset>`);
+if (ORIGIN) writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.filter((p) => !QUIET.has(p)).map((p) => `<url><loc>${ORIGIN + u(p)}</loc></url>`).join('')}</urlset>`);
 console.log(`נבנו ${pages.length} עמודים, ${Object.keys(V).length} סרטונים.`);
